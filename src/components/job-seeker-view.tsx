@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useRef } from "react";
 import {
   Card,
   CardContent,
@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { analyzeResumeAction } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import type { ResumeAnalysis } from "@/lib/types";
@@ -17,7 +17,8 @@ import { MOCK_JOBS } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 import { ProgressCircle } from "@/components/ui/progress-circle";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
-import { Lightbulb, FileText, CheckCircle2, Briefcase, MapPin, Loader2, Bot } from "lucide-react";
+import { Lightbulb, FileText, CheckCircle2, Briefcase, MapPin, Loader2, Bot, Upload } from "lucide-react";
+import { extractTextFromFile } from "@/ai/flows/ai-file-text-extractor";
 
 const AnalysisResults = ({ analysis }: { analysis: ResumeAnalysis }) => {
   return (
@@ -88,22 +89,64 @@ const JobRecommendations = () => {
 }
 
 export default function JobSeekerView() {
-  const [resumeText, setResumeText] = useState("");
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [analysis, setAnalysis] = useState<ResumeAnalysis | null>(null);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setResumeFile(file);
+    }
+  };
 
   const handleAnalyze = () => {
+    if (!resumeFile) return;
+
     startTransition(async () => {
       setAnalysis(null);
-      const result = await analyzeResumeAction(resumeText);
-      if (result.success) {
-        setAnalysis(result.data);
-      } else {
+
+      try {
+        const reader = new FileReader();
+        reader.readAsDataURL(resumeFile);
+        reader.onload = async () => {
+          const fileDataUri = reader.result as string;
+          const { text } = await extractTextFromFile({ fileDataUri });
+
+          if (!text) {
+            toast({
+              variant: "destructive",
+              title: "Analysis Failed",
+              description: "Could not extract text from the uploaded file.",
+            });
+            return;
+          }
+
+          const result = await analyzeResumeAction(text);
+          if (result.success) {
+            setAnalysis(result.data);
+          } else {
+            toast({
+              variant: "destructive",
+              title: "Analysis Failed",
+              description: result.error,
+            });
+          }
+        };
+        reader.onerror = (error) => {
+           toast({
+              variant: "destructive",
+              title: "File Read Error",
+              description: "Could not read the selected file.",
+            });
+        }
+      } catch (error) {
         toast({
           variant: "destructive",
           title: "Analysis Failed",
-          description: result.error,
+          description: "An unexpected error occurred during analysis.",
         });
       }
     });
@@ -114,18 +157,40 @@ export default function JobSeekerView() {
       <CardHeader>
         <CardTitle className="text-2xl font-headline">Analyze Your Resume</CardTitle>
         <CardDescription>
-          Paste your resume below to get an AI-powered analysis, including a
-          score, optimization tips, and job recommendations.
+          Upload your resume (PDF, DOCX, TXT) to get an AI-powered analysis,
+          including a score, optimization tips, and job recommendations.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Textarea
-          placeholder="Paste your full resume text here..."
-          className="min-h-[250px] text-base"
-          value={resumeText}
-          onChange={(e) => setResumeText(e.target.value)}
-        />
-        <Button onClick={handleAnalyze} disabled={isPending || !resumeText} className="mt-4 w-full md:w-auto" size="lg">
+        <div className="flex flex-col items-start gap-4">
+            <div 
+              className="w-full md:w-auto p-6 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary transition-colors flex flex-col items-center justify-center text-center"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Upload className="h-10 w-10 text-muted-foreground mb-2" />
+              <p className="text-muted-foreground">Click to upload or drag and drop</p>
+              <p className="text-xs text-muted-foreground">PDF, DOCX, or TXT</p>
+              <Input
+                type="file"
+                ref={fileInputRef}
+                className="hidden"
+                onChange={handleFileChange}
+                accept=".pdf,.docx,.txt"
+              />
+            </div>
+            {resumeFile && (
+              <div className="flex items-center gap-2 p-2 rounded-md bg-muted text-sm">
+                <FileText className="h-4 w-4" />
+                <span>{resumeFile.name}</span>
+                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setResumeFile(null)}>
+                    <span className="sr-only">Remove file</span>
+                    &times;
+                </Button>
+              </div>
+            )}
+        </div>
+        
+        <Button onClick={handleAnalyze} disabled={isPending || !resumeFile} className="mt-4 w-full md:w-auto" size="lg">
           {isPending ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Bot className="mr-2 h-5 w-5" />}
           {isPending ? "Analyzing..." : "Analyze with AI"}
         </Button>
