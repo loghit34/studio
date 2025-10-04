@@ -3,7 +3,7 @@ import './globals.css';
 import {Toaster} from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'IntelliHire',
+  title: 'HireIQ',
   description: 'AI Resume Screening Job Portal',
 };
 

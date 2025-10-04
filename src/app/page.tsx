@@ -10,7 +10,7 @@ export default function Home() {
       <header className="px-4 lg:px-6 h-20 flex items-center border-b sticky top-0 bg-background/95 backdrop-blur-sm z-10">
         <div className="flex items-center gap-3">
           <IntelliHireIcon className="h-10 w-10 text-primary" />
-          <h1 className="text-3xl font-headline font-bold">IntelliHire</h1>
+          <h1 className="text-3xl font-headline font-bold">HireIQ</h1>
         </div>
       </header>
       <main className="flex-1 p-4 md:p-8">
@@ -40,7 +40,7 @@ export default function Home() {
         </div>
       </main>
       <footer className="text-center p-6 text-sm text-muted-foreground border-t">
-        © {new Date().getFullYear()} IntelliHire. All rights reserved.
+        © {new Date().getFullYear()} HireIQ. All rights reserved.
       </footer>
     </div>
   );
