@@ -27,7 +27,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "./ui
 import CandidateDetails from "./candidate-details";
 import { Skeleton } from "./ui/skeleton";
 
-const CandidateList = ({ candidates }: { candidates: RankedCandidate[] }) => (
+const CandidateList = ({ candidates, selectedJob }: { candidates: RankedCandidate[], selectedJob: (typeof MOCK_JOBS)[number] }) => (
     <div className="grid gap-4 mt-6">
         {candidates.map((candidate) => (
             <Card key={candidate.id} className="transition-shadow hover:shadow-md">
@@ -50,18 +50,17 @@ const CandidateList = ({ candidates }: { candidates: RankedCandidate[] }) => (
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <CandidateDetailsTrigger candidate={candidate} />
+                    <CandidateDetailsTrigger candidate={candidate} selectedJob={selectedJob} />
                 </CardContent>
             </Card>
         ))}
     </div>
 );
 
-const CandidateDetailsTrigger = ({ candidate }: { candidate: RankedCandidate }) => {
+const CandidateDetailsTrigger = ({ candidate, selectedJob }: { candidate: RankedCandidate, selectedJob: (typeof MOCK_JOBS)[number] }) => {
     const [summary, setSummary] = useState<string | null>(null);
     const [isSummaryPending, startSummaryTransition] = useTransition();
     const { toast } = useToast();
-    const selectedJob = MOCK_JOBS[0]; // Assuming first job for summary context
 
     const handleFetchSummary = () => {
         startSummaryTransition(async () => {
@@ -78,7 +77,7 @@ const CandidateDetailsTrigger = ({ candidate }: { candidate: RankedCandidate }) 
         <Sheet>
             <SheetTrigger asChild>
                 <Button variant="outline" onClick={handleFetchSummary}>
-                    <FileText className="mr-2" /> View Full Summary
+                    <FileText className="mr-2 h-4 w-4" /> View Full Summary
                 </Button>
             </SheetTrigger>
             <SheetContent className="w-full sm:max-w-2xl overflow-y-auto">
@@ -182,7 +181,7 @@ export default function RecruiterView() {
                         {selectedJob.skills.map(skill => <Badge key={skill}>{skill}</Badge>)}
                     </div>
                 </div>
-                <CandidateList candidates={rankedCandidates} />
+                <CandidateList candidates={rankedCandidates} selectedJob={selectedJob} />
             </>
         )}
 

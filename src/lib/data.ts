@@ -25,6 +25,22 @@ export const MOCK_JOBS: Job[] = [
     description: "SolutionBuilders is looking for an experienced Product Manager to lead our mobile application team. You will define product strategy, create roadmaps, and work closely with engineering and design to deliver world-class products. Must have a proven track record of shipping successful B2C apps.",
     skills: ["Product Management", "Agile", "JIRA", "User Research", "Roadmapping"],
   },
+  {
+    id: "job4",
+    title: "Backend Engineer",
+    company: "ScaleGrid",
+    location: "Austin, TX",
+    description: "We are hiring a Backend Engineer to develop and maintain our distributed systems. This role requires proficiency in Go, Docker, and Kubernetes. You will be instrumental in ensuring our infrastructure is scalable and reliable.",
+    skills: ["Go", "Docker", "Kubernetes", "Microservices", "PostgreSQL"],
+  },
+  {
+    id: "job5",
+    title: "UX/UI Designer",
+    company: "CreativeMinds",
+    location: "Remote",
+    description: "CreativeMinds is seeking a talented UX/UI Designer to craft beautiful and intuitive user experiences. You will collaborate with product managers and engineers to translate ideas into wireframes, mockups, and prototypes. A strong portfolio is required.",
+    skills: ["Figma", "Sketch", "User Research", "Prototyping", "Design Systems"],
+  },
 ];
 
 export const MOCK_CANDIDATES: Candidate[] = [
