@@ -41,6 +41,30 @@ export const MOCK_JOBS: Job[] = [
     description: "CreativeMinds is seeking a talented UX/UI Designer to craft beautiful and intuitive user experiences. You will collaborate with product managers and engineers to translate ideas into wireframes, mockups, and prototypes. A strong portfolio is required.",
     skills: ["Figma", "Sketch", "User Research", "Prototyping", "Design Systems"],
   },
+  {
+    id: "job6",
+    title: "Data Scientist",
+    company: "Insight Analytics",
+    location: "Boston, MA",
+    description: "We are looking for a Data Scientist to analyze large, complex datasets. The role involves developing statistical models, running experiments, and communicating findings to stakeholders. PhD or MS in a quantitative field preferred.",
+    skills: ["Python", "R", "SQL", "Statistics", "Machine Learning"],
+  },
+  {
+    id: "job7",
+    title: "DevOps Engineer",
+    company: "CloudNative Solutions",
+    location: "Remote",
+    description: "Join our DevOps team to build and maintain our CI/CD pipelines and cloud infrastructure on AWS. You'll automate deployments, monitor system health, and ensure security and reliability. Experience with Terraform and Ansible is a must.",
+    skills: ["AWS", "CI/CD", "Terraform", "Ansible", "Docker"],
+  },
+  {
+    id: "job8",
+    title: "Digital Marketing Manager",
+    company: "GrowthHackers",
+    location: "Los Angeles, CA",
+    description: "We need a Digital Marketing Manager to lead our online growth strategy. You'll manage SEO/SEM, social media campaigns, and email marketing to drive user acquisition and engagement. Must be an expert in Google Analytics and other marketing tools.",
+    skills: ["SEO", "SEM", "Social Media", "Email Marketing", "Google Analytics"],
+  },
 ];
 
 export const MOCK_CANDIDATES: Candidate[] = [
